@@ -1,0 +1,43 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nino Home</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="scene-panel">
+      <canvas id="game-canvas"></canvas>
+    </div>
+    <div id="interact-panel">
+      <div id="terminal-header">
+        <div class="dot red"></div>
+        <div class="dot yellow"></div>
+        <div class="dot green"></div>
+        <span id="terminal-title">nino@home ~ </span>
+      </div>
+      <div id="terminal-body">
+        <div id="messages"></div>
+      </div>
+      <div id="quick-actions">
+        <button class="action-btn" data-action="about">About</button>
+        <button class="action-btn" data-action="projects">Projects</button>
+        <button class="action-btn" data-action="skills">Skills</button>
+        <button class="action-btn" data-action="contact">Contact</button>
+      </div>
+      <div id="input-area">
+        <span id="prompt">></span>
+        <input type="text" id="user-input" placeholder="type help..." autofocus>
+      </div>
+    </div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/terminal.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
