@@ -142,7 +142,7 @@ export function generateMap(): MapData {
     tiles,
     trees,
     flowers,
-    playerSpawn: { x: plazaCX, y: plazaCY },
+    playerSpawn: { x: plazaCX - 1, y: plazaCY - 1 },
   };
 }
 

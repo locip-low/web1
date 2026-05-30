@@ -1,3 +1,4 @@
+﻿import ErrorBoundary from "@/components/ErrorBoundary";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
@@ -21,7 +22,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN" className="h-full antialiased">
-      <body className="h-full overflow-hidden">{children}</body>
+      <body className="h-full overflow-hidden">
+        <ErrorBoundary>{children}</ErrorBoundary>
+      </body>
     </html>
   );
 }

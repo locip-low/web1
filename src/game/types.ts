@@ -58,3 +58,14 @@ export const INTERACT_DISTANCE = 48;
 // Player sprite frame dimensions
 export const PLAYER_FRAME_W = 95;
 export const PLAYER_FRAME_H = 128;
+
+// Decoration definition
+export interface DecorationDef {
+  key: string;
+  x: number;
+  y: number;
+  scale?: number;
+  collision?: boolean;
+  collisionRadius?: number;
+  depthBase?: number;
+}

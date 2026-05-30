@@ -1,4 +1,4 @@
-import { create } from "zustand";
+﻿import { create } from "zustand";
 
 interface GameStore {
   nearbyBuilding: string | null;
@@ -9,6 +9,9 @@ interface GameStore {
   lastPlayerX: number | null;
   lastPlayerY: number | null;
   messageBoardOpen: boolean;
+  npcDialogOpen: boolean;
+  npcDialogName: string;
+  npcDialogText: string;
 
   setNearbyBuilding: (id: string | null) => void;
   setGameReady: (ready: boolean) => void;
@@ -17,6 +20,8 @@ interface GameStore {
   savePlayerPosition: (x: number, y: number) => void;
   openMessageBoard: () => void;
   closeMessageBoard: () => void;
+  openNpcDialog: (name: string, text: string) => void;
+  closeNpcDialog: () => void;
 }
 
 export const useGameStore = create<GameStore>((set) => ({
@@ -28,6 +33,9 @@ export const useGameStore = create<GameStore>((set) => ({
   lastPlayerX: null,
   lastPlayerY: null,
   messageBoardOpen: false,
+  npcDialogOpen: false,
+  npcDialogName: "",
+  npcDialogText: "",
 
   setNearbyBuilding: (id) => set({ nearbyBuilding: id }),
   setGameReady: (ready) => set({ gameReady: ready }),
@@ -46,4 +54,6 @@ export const useGameStore = create<GameStore>((set) => ({
   savePlayerPosition: (x, y) => set({ lastPlayerX: x, lastPlayerY: y }),
   openMessageBoard: () => set({ messageBoardOpen: true }),
   closeMessageBoard: () => set({ messageBoardOpen: false }),
+  openNpcDialog: (name, text) => set({ npcDialogOpen: true, npcDialogName: name, npcDialogText: text }),
+  closeNpcDialog: () => set({ npcDialogOpen: false }),
 }));

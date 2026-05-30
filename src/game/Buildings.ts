@@ -6,7 +6,7 @@ export const BUILDINGS: BuildingDef[] = [
     name: "题解之馆",
     displayName: "题解之馆",
     tileX: 16.29,
-    tileY: 7.57,
+    tileY: 8.57,
     width: 5,
     height: 4,
     color: 0x8899AA,

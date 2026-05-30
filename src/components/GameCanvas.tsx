@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef } from "react";
 import { useGameStore } from "@/store/gameStore";
@@ -33,7 +33,7 @@ export default function GameCanvas() {
 
       // Add and start the scene
       game.scene.add("GameScene", GS, true);
-      const scene = game.scene.getScene("GameScene") as GameScene;
+      const scene = game.scene.getScene("GameScene") as unknown as GameScene;
       sceneRef.current = scene;
 
       // Register joystick callback to control the player
@@ -60,30 +60,7 @@ export default function GameCanvas() {
     };
   }, []);
 
-  // Handle E key for building interaction
-  useEffect(() => {
-    const interact = () => {
-      const store = useGameStore.getState();
-      if (store.nearbyBuilding && !store.isTransitioning) {
-        sceneRef.current?.enterBuilding();
-      }
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "e" || e.key === "E" || e.key === "Enter") {
-        e.preventDefault();
-        interact();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("game-interact", interact);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("game-interact", interact);
-    };
-  }, []);
+  // E key interaction is handled by GameScene directly (avoids double-trigger)
 
   return (
     <div

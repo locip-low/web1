@@ -1,5 +1,6 @@
 ﻿import Phaser from "phaser";
 import { Direction, TILE_SIZE, MAP_COLS, MAP_ROWS, PLAYER_FRAME_W, PLAYER_FRAME_H } from "./types";
+import { SoundManager } from "./SoundManager";
 
 const PLAYER_SPEED = 120;
 const PLAYER_DISPLAY_W = 42;
@@ -22,12 +23,23 @@ export class Player {
     LEFT: Phaser.Input.Keyboard.Key;
     RIGHT: Phaser.Input.Keyboard.Key;
   };
+  private canWalk: (x: number, y: number) => boolean;
+  private sound: SoundManager;
+  private bodyRadius = 8;
 
   public externalDx = 0;
   public externalDy = 0;
 
-  constructor(scene: Phaser.Scene, x: number, y: number) {
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    canWalk: (x: number, y: number) => boolean,
+    sound: SoundManager
+  ) {
     this.scene = scene;
+    this.canWalk = canWalk;
+    this.sound = sound;
 
     // Shadow ellipse under player
     this.shadow = scene.add.ellipse(0, 8, 22, 8, 0x000000, 0.25);
@@ -41,14 +53,6 @@ export class Player {
 
     this.container = scene.add.container(x, y, [this.shadow, this.sprite]);
     this.container.setDepth(100);
-    this.container.setSize(28, 28);
-
-    // Physics
-    scene.physics.add.existing(this.container);
-    const physBody = this.container.body as Phaser.Physics.Arcade.Body;
-    physBody.setSize(20, 14);
-    physBody.setOffset(-10, -5);
-    physBody.setCollideWorldBounds(true);
 
     // Keyboard input
     const kb = scene.input.keyboard!;
@@ -66,7 +70,6 @@ export class Player {
 
   private createAnimations() {
     const scene = this.scene;
-    // 8 rows, 3 frames per row
     const dirs = [
       { key: "walk_down", row: 0 },
       { key: "walk_down_left", row: 1 },
@@ -136,12 +139,47 @@ export class Player {
     if (this.isMoving) {
       this.direction = this.angleToDirection(Math.atan2(dy, dx));
 
-      const speed = PLAYER_SPEED * (delta / 1000);
-      this.container.x += dx * speed;
-      this.container.y += dy * speed;
+      this.sound.playFootstep();
 
-      this.container.x = Phaser.Math.Clamp(this.container.x, 8, MAP_COLS * TILE_SIZE - 8);
-      this.container.y = Phaser.Math.Clamp(this.container.y, 8, MAP_ROWS * TILE_SIZE - 8);
+      const speed = PLAYER_SPEED * (delta / 1000);
+
+      // Per-axis collision: try X, then Y (enables wall sliding)
+      const newX = this.container.x + dx * speed;
+      const newY = this.container.y + dy * speed;
+
+      // Check X axis (use player's center +/- bodyRadius)
+      const testLeftX = newX - this.bodyRadius;
+      const testRightX = newX + this.bodyRadius;
+      const testTopY = this.container.y - this.bodyRadius;
+      const testBottomY = this.container.y + this.bodyRadius;
+
+      const canMoveX =
+        this.canWalk(testLeftX, testTopY) &&
+        this.canWalk(testLeftX, this.container.y) &&
+        this.canWalk(testLeftX, testBottomY) &&
+        this.canWalk(testRightX, testTopY) &&
+        this.canWalk(testRightX, this.container.y) &&
+        this.canWalk(testRightX, testBottomY);
+
+      if (canMoveX) {
+        this.container.x = Phaser.Math.Clamp(newX, this.bodyRadius, MAP_COLS * TILE_SIZE - this.bodyRadius);
+      }
+
+      // Check Y axis
+      const testLeftY = this.container.x - this.bodyRadius;
+      const testRightY = this.container.x + this.bodyRadius;
+
+      const canMoveY =
+        this.canWalk(testLeftY, newY - this.bodyRadius) &&
+        this.canWalk(this.container.x, newY - this.bodyRadius) &&
+        this.canWalk(testRightY, newY - this.bodyRadius) &&
+        this.canWalk(testLeftY, newY + this.bodyRadius) &&
+        this.canWalk(this.container.x, newY + this.bodyRadius) &&
+        this.canWalk(testRightY, newY + this.bodyRadius);
+
+      if (canMoveY) {
+        this.container.y = Phaser.Math.Clamp(newY, this.bodyRadius, MAP_ROWS * TILE_SIZE - this.bodyRadius);
+      }
 
       const animKey = this.dirToAnimKey(this.direction);
       if (this.sprite.anims.currentAnim?.key !== animKey) {
